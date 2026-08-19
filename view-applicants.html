@@ -236,34 +236,29 @@
                     return;
                 }
 
-                // 3. Process Applications
-                allApplications = await Promise.all(applications.map(async (app) => {
+                // 3. Process Applications instantly
+                allApplications = applications.map(app => {
                     const profile = app.candidate_profiles || {};
-                    let resumeUrl = profile.resume_url || app.resume_url;
+                    let rawPath = profile.resume_url || app.resume_url;
+                    let resumeUrl = "";
 
-                    // Signed URL Logic
-                    if (resumeUrl && !resumeUrl.startsWith('http')) {
-                        const originalPath = resumeUrl;
-                        const { data, error } = await supabase.storage.from('resumes').createSignedUrl(originalPath, 3600);
-                        if (data) {
-                            resumeUrl = data.signedUrl;
-                            const lowerPath = originalPath.toLowerCase();
-                            if (lowerPath.endsWith('.doc') || lowerPath.endsWith('.docx')) {
-                                resumeUrl = `https://docs.google.com/gview?url=${encodeURIComponent(resumeUrl)}&embedded=true`;
-                            }
+                    if (rawPath) {
+                        if (rawPath.startsWith("http")) {
+                            resumeUrl = rawPath;
                         } else {
-                            const { data: publicData } = supabase.storage.from('resumes').getPublicUrl(resumeUrl);
-                            resumeUrl = publicData.publicUrl;
+                            const { data: publicData } = supabase.storage.from("resumes").getPublicUrl(rawPath);
+                            resumeUrl = publicData ? publicData.publicUrl : "";
                         }
                     }
 
                     return {
                         ...app,
+                        rawResumePath: rawPath,
                         finalResumeUrl: resumeUrl,
                         profile,
                         hasOtherApplications: (otherAppCounts[app.candidate_id] || 0) > 0
                     };
-                }));
+                });
 
                 updateStats(allApplications);
                 renderApplicants();
