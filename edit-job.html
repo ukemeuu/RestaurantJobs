@@ -64,14 +64,23 @@
                 </div>
             </div>
 
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>Min Salary (KES)</label>
-                    <input type="number" id="salary-min" placeholder="20000">
+            <div style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                    <label style="font-weight: 600; margin: 0;">Salary (KES) <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">(Optional)</span></label>
+                    <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #555;">
+                        <input type="checkbox" id="hide-salary" style="width: 16px; height: 16px; cursor: pointer;">
+                        <span>Don't show salary (Competitive / Undisclosed)</span>
+                    </label>
                 </div>
-                <div class="form-group">
-                    <label>Max Salary (KES)</label>
-                    <input type="number" id="salary-max" placeholder="60000">
+                <div class="form-grid" id="salary-fields">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.85rem; color: #666;">Min Salary (KES)</label>
+                        <input type="number" id="salary-min" placeholder="e.g. 25000">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.85rem; color: #666;">Max Salary (KES)</label>
+                        <input type="number" id="salary-max" placeholder="e.g. 45000">
+                    </div>
                 </div>
             </div>
 
@@ -165,8 +174,32 @@
                 document.getElementById('job-title').value = job.title;
                 document.getElementById('job-location').value = job.location;
                 document.getElementById('job-type').value = job.type;
-                document.getElementById('salary-min').value = job.salary_min || '';
-                document.getElementById('salary-max').value = job.salary_max || '';
+                if (!job.salary_min && !job.salary_max) {
+                    document.getElementById("hide-salary").checked = true;
+                    document.getElementById("salary-min").disabled = true;
+                    document.getElementById("salary-max").disabled = true;
+                    document.getElementById("salary-fields").style.opacity = "0.4";
+                } else {
+                    document.getElementById("salary-min").value = job.salary_min || "";
+                    document.getElementById("salary-max").value = job.salary_max || "";
+                }
+
+                document.getElementById("hide-salary").addEventListener("change", (e) => {
+                    const minInput = document.getElementById("salary-min");
+                    const maxInput = document.getElementById("salary-max");
+                    const fields = document.getElementById("salary-fields");
+                    if (e.target.checked) {
+                        minInput.value = "";
+                        maxInput.value = "";
+                        minInput.disabled = true;
+                        maxInput.disabled = true;
+                        fields.style.opacity = "0.4";
+                    } else {
+                        minInput.disabled = false;
+                        maxInput.disabled = false;
+                        fields.style.opacity = "1";
+                    }
+                });
                 document.getElementById('job-status').value = job.status || 'published';
                 quill.root.innerHTML = job.description || '';
 
