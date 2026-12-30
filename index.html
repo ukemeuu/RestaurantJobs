@@ -29,19 +29,19 @@
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://restaurantjobs.pages.dev/">
+    <meta property="og:url" content="https://restaurantjobs.co.ke/">
     <meta property="og:title" content="RestaurantJobs | Top Culinary Careers in Kenya">
     <meta property="og:description"
         content="Find the best restaurant jobs in Kenya. We connect passionate chefs, servers, and bartenders with top establishments.">
-    <meta property="og:image" content="https://restaurantjobs.pages.dev/kitchen-color.png">
+    <meta property="og:image" content="https://restaurantjobs.co.ke/kitchen-color.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://restaurantjobs.pages.dev/">
+    <meta property="twitter:url" content="https://restaurantjobs.co.ke/">
     <meta property="twitter:title" content="RestaurantJobs | Top Culinary Careers in Kenya">
     <meta property="twitter:description"
         content="Find the best restaurant jobs in Kenya. We connect passionate chefs, servers, and bartenders with top establishments.">
-    <meta property="twitter:image" content="https://restaurantjobs.pages.dev/kitchen-color.png">
+    <meta property="twitter:image" content="https://restaurantjobs.co.ke/kitchen-color.png">
 </head>
 
 <body>
@@ -60,6 +60,7 @@
             <a id="nav-submit-job" href="/employer-register.html">Submit Job</a>
             <a id="nav-dashboard" href="/employer-dashboard.html" style="display: none; font-weight: 600;">Dashboard</a>
             <a href="/apply.html">Submit CV</a>
+            <a href="/recruiters.html" style="color: var(--accent-color); font-weight: 600;">For Recruiters</a>
             <a href="/auth.html" id="nav-auth-btn">Sign In</a>
             <button id="nav-signout-btn" onclick="handleSignOut()" class="btn-secondary" style="display: none;">Sign
                 Out</button>
@@ -151,6 +152,7 @@
     <script type="module">
         import { supabase } from './src/supabaseClient.js';
         import { isJobSaved, toggleSaveJob, openShareModal } from './src/ui.js';
+        import { STATIC_JOBS } from './src/staticJobs.js';
 
         // Expose toggle to window
         window.toggleSave = function (id, btn) {
@@ -169,7 +171,7 @@
             const grid = document.getElementById('featured-grid');
             try {
                 // Fetch top jobs, prioritizing Sticky/Pinned ones
-                const { data: jobs, error } = await supabase
+                const { data: dbJobs, error } = await supabase
                     .from('jobs')
                     .select('*')
                     .in('status', ['published', 'approved'])
@@ -177,7 +179,18 @@
                     .order('created_at', { ascending: false }) // Then newest
                     .limit(3);
 
-                if (error) throw error;
+                if (error) {
+                    // Supabase (old project) is unavailable — static listings still show
+                    console.error('Supabase unavailable, showing static listings:', error);
+                }
+
+                // Static listings (e.g. Pot of Jollof Kitchen) feature first;
+                // de-duplicate DB rows with the same title + location.
+                const staticKeys = new Set(STATIC_JOBS.map(j => `${j.title}|${j.location}`.toLowerCase()));
+                const jobs = [
+                    ...STATIC_JOBS,
+                    ...((dbJobs || []).filter(job => !staticKeys.has(`${job.title}|${job.location}`.toLowerCase())))
+                ].slice(0, 3);
 
                 if (!jobs || jobs.length === 0) {
                     grid.innerHTML = '<p>No featured jobs at the moment.</p>';
@@ -225,8 +238,23 @@
                 });
 
             } catch (err) {
+                // Never leave the homepage blank: fall back to the static listings
                 console.error(err);
-                grid.innerHTML = '<p>Could not load jobs.</p>';
+                grid.innerHTML = '';
+                STATIC_JOBS.forEach(job => {
+                    const card = document.createElement('div');
+                    card.className = 'featured-card';
+                    card.innerHTML = `
+                        <h3 class="featured-title" style="margin: 0 0 8px 0;">${job.title}</h3>
+                        <div class="featured-meta">
+                            <span class="meta-item">📍 ${job.location}</span>
+                            <span class="meta-item">⏱ ${job.type}</span>
+                        </div>
+                        <p class="featured-description">${job.description.substring(0, 120)}...</p>
+                        <a href="/job-details.html?id=${job.id}" class="featured-cta">View Details →</a>
+                    `;
+                    grid.appendChild(card);
+                });
             }
         }
 

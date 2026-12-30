@@ -102,6 +102,7 @@
     <script type="module">
         import { supabase } from './src/supabaseClient.js';
         import { openShareModal, isJobSaved, toggleSaveJob } from './src/ui.js';
+        import { getStaticJob } from './src/staticJobs.js';
 
         async function loadJobDetails() {
             const params = new URLSearchParams(window.location.search);
@@ -130,7 +131,8 @@
                 console.warn('Could not check saved status', e);
             }
 
-            // Update Back Link based on Role
+            // Update Back Link based on Role (never block rendering if auth/DB is down)
+            try {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 const { data: roleData } = await supabase
@@ -152,15 +154,23 @@
                     // Default remains "Back to Jobs"
                 }
             }
+            } catch (e) {
+                console.warn('Could not check auth state', e);
+            }
 
             try {
-                const { data: job, error } = await supabase
-                    .from('jobs')
-                    .select('*')
-                    .eq('id', jobId)
-                    .single();
+                // Static listings (no DB row, e.g. Pot of Jollof Kitchen) resolve by slug first
+                let job = getStaticJob(jobId);
+                if (!job) {
+                    const { data, error } = await supabase
+                        .from('jobs')
+                        .select('*')
+                        .eq('id', jobId)
+                        .single();
 
-                if (error) throw error;
+                    if (error) throw error;
+                    job = data;
+                }
                 if (!job) throw new Error('Job not found (ID might be invalid)');
 
                 // Render Content
@@ -227,11 +237,21 @@
                 }
 
                 // Update Apply Button
-                const applyLink = `/apply.html?jobId=${job.id}&jobTitle=${encodeURIComponent(job.title)}`;
-                document.getElementById('apply-btn').href = applyLink;
+                const applyBtn = document.getElementById('apply-btn');
+                if (job.apply_email || job.source === 'static') {
+                    // Static listing: applications go straight to the employer's inbox
+                    const subject = encodeURIComponent(`${job.title.replace(/\s*–.*$/, '')} – ${job.company || job.title} application`);
+                    applyBtn.href = `mailto:${job.apply_email}?subject=${subject}`;
+                    applyBtn.innerText = `Apply by Email: ${job.apply_email}`;
+                } else {
+                    const applyLink = `/apply.html?jobId=${job.id}&jobTitle=${encodeURIComponent(job.title)}`;
+                    applyBtn.href = applyLink;
+                }
 
                 // Dynamic SEO & Social Tags
-                document.title = `${job.title} at ${job.location} | RestaurantJobs Kenya`;
+                document.title = job.company
+                    ? `${job.title} (${job.company}) in ${job.location} | RestaurantJobs Kenya`
+                    : `${job.title} at ${job.location} | RestaurantJobs Kenya`;
 
                 // Meta Description
                 let metaDesc = document.querySelector('meta[name="description"]');
@@ -302,7 +322,7 @@
                     "validThrough": new Date(new Date(job.created_at).getTime() + (30 * 24 * 60 * 60 * 1000)).toISOString(), // Expires in 30 days
                     "hiringOrganization": {
                         "@type": "Organization",
-                        "name": "RestaurantJobs Kenya", //Ideally this should be the specific restaurant name if we had that field
+                        "name": job.company || "RestaurantJobs Kenya",
                         "sameAs": "https://restaurantjobs.co.ke",
                         "logo": job.logo_url || "https://restaurantjobs.co.ke/hero-dining.png"
                     },
