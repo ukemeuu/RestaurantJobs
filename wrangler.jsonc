@@ -1,5 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "restaurantjobs",
-  "pages_build_output_dir": "dist"
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "dist"
+  }
 }
