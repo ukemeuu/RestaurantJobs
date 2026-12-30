@@ -1,5 +1,45 @@
 # Cloudflare + Zoho fixes for restaurantjobs.co.ke
 
+## Status — done 2026-12-30 (Cloudflare account Ukemeuuuu@gmail.com)
+
+- ✅ Site rebuilt & deployed: new Cloudflare Worker project `restaurantjobs`
+  (connected to GitHub `ukemeuu/RestaurantJobs` main; build `npm run build`,
+  deploy `npx wrangler deploy`, `assets.directory=dist` in wrangler.jsonc).
+  Live now at <https://restaurantjobs.ukemeuuuu.workers.dev> — homepage,
+  `/jobs.html` (3 Pot of Jollof listings render without any database),
+  job detail pages with mailto apply, and the SEO landing pages all work.
+  (Several files were missing from GitHub — `pricing.html`, `package.json`,
+  `public/`, etc. — and have been restored to the repo.)
+- ✅ Zone `restaurantjobs.co.ke` exists in this account (ID
+  `983d0b38cf2f0070c942d173786b1839`), nameservers
+  `carlane.ns.cloudflare.com` + `dale.ns.cloudflare.com`.
+- ✅ DNS records added in the zone: Zoho verification TXT, MX ×3
+  (mx/mx2/mx3.zoho.com 10/20/50), SPF `v=spf1 include:zohomail.com ~all`,
+  DMARC `_dmarc` `v=DMARC1; p=none;`, plus worker records for apex + www.
+- ✅ Custom domains `restaurantjobs.co.ke` and `www.restaurantjobs.co.ke`
+  attached to the worker (activate automatically once the zone is active).
+- ✅ Zoho: `restaurantjobs.co.ke` added as a domain in the ManiPos Zoho org
+  (mike@manipos.com). Verification TXT value:
+  `zoho-verification=zb00927235.zmverify.zoho.com`.
+- ✅ Nameservers changed at hosting.com (old KWE panel) from
+  `ns1`/`ns2.dns-parking.com` to `carlane.ns.cloudflare.com` +
+  `dale.ns.cloudflare.com`. DNS Setup = Full, Free plan selected.
+- ⏳ **Remaining, in order:**
+  1. Wait for the `.ke` registry (KeNIC) to publish the new nameservers —
+     typically minutes to ~2 hours. Zone is `pending`; it becomes Active
+     automatically once Cloudflare sees carlane/dale live.
+  2. When Active: Zoho Admin → Domains → restaurantjobs.co.ke →
+     **Verify TXT Record** (value `zoho-verification=zb00927235.zmverify.zoho.com`
+     is already in Cloudflare DNS), then enable **DKIM** (copy Zoho's DKIM
+     value into a new Cloudflare TXT record `zoho._domainkey.restaurantjobs.co.ke`,
+     then Verify), and confirm MX + SPF show as verified.
+  3. Zoho → Users → Mike → Mailbox Settings → Email Alias → Add
+     `applications@restaurantjobs.co.ke` (only listed once the domain is
+     verified). Test inbound/outbound mail.
+  4. Verify <https://restaurantjobs.co.ke/jobs.html> shows the 3 roles.
+     (During the wait the site is live on
+     <https://restaurantjobs.ukemeuuuu.workers.dev>.)
+
 ## Diagnosis (checked 2026-12-30)
 
 - `restaurantjobs.pages.dev` **works** — the Pages deployment itself is alive.
