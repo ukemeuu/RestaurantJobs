@@ -180,31 +180,25 @@
                     </div>
                 `;
 
-                // 1. Fetch Current Applicants
+                // 1. Fetch Current Applicants (no FK embed to candidate_profiles in schema)
                 const { data: applications, error } = await supabase
                     .from('applications')
-                    .select(`
-                        id,
-                        created_at,
-                        status,
-                        candidate_id,
-                        name,
-                        email,
-                        phone,
-                        resume_url,
-                        job_id,
-                        candidate_profiles (
-                            full_name,
-                            phone,
-                            experience_years,
-                            is_premium,
-                            resume_url
-                        )
-                    `)
+                    .select('*')
                     .eq('job_id', jobId)
                     .order('created_at', { ascending: false });
 
                 if (error) throw error;
+
+                // Fetch candidate profiles separately (optional enrichment)
+                const candidateIds = [...new Set((applications || []).map(a => a.candidate_id).filter(Boolean))];
+                let profileMap = {};
+                if (candidateIds.length > 0) {
+                    const { data: profiles } = await supabase
+                        .from('candidate_profiles')
+                        .select('id, full_name, phone, location, experience_years, is_premium, resume_url')
+                        .in('id', candidateIds);
+                    (profiles || []).forEach(p => { profileMap[p.id] = p; });
+                }
 
                 // 2. Fetch "Other" Applications for Exclusivity Check
                 // We want to find applications by these candidates that are NOT for this job
@@ -239,7 +233,7 @@
 
                 // 3. Process Applications
                 allApplications = await Promise.all(applications.map(async (app) => {
-                    const profile = app.candidate_profiles || {};
+                    const profile = profileMap[app.candidate_id] || {};
                     let resumeUrl = profile.resume_url || app.resume_url;
 
                     // Signed URL Logic (private bucket) — proxied through /cv so the browser
@@ -298,8 +292,8 @@
 
             // Sort: Premium first, then by date logic if needed (already sorted by date desc from DB)
             filtered.sort((a, b) => {
-                const isPremiumA = a.candidate_profiles?.is_premium ? 1 : 0;
-                const isPremiumB = b.candidate_profiles?.is_premium ? 1 : 0;
+                const isPremiumA = a.profile?.is_premium ? 1 : 0;
+                const isPremiumB = b.profile?.is_premium ? 1 : 0;
                 return isPremiumB - isPremiumA;
             });
 
