@@ -31,6 +31,10 @@ create policy "Users can read own role" on public.user_roles
 drop policy if exists "Users can insert own role" on public.user_roles;
 create policy "Users can insert own role" on public.user_roles
   for insert with check (auth.uid() = id);
+drop policy if exists "Admins can read all roles" on public.user_roles;
+create policy "Admins can read all roles" on public.user_roles
+  for select using (exists (select 1 from public.user_roles ur
+                             where ur.id = auth.uid() and ur.role = 'admin'));
 
 -- ---------- employers ----------
 create table if not exists public.employers (
@@ -56,6 +60,10 @@ create policy "Employers can update their own profile" on public.employers
 drop policy if exists "Employers can insert their own profile" on public.employers;
 create policy "Employers can insert their own profile" on public.employers
   for insert with check (true);
+drop policy if exists "Admins can view all employers" on public.employers;
+create policy "Admins can view all employers" on public.employers
+  for select using (exists (select 1 from public.user_roles
+                             where id = auth.uid() and role = 'admin'));
 
 -- ---------- jobs ----------
 create table if not exists public.jobs (
@@ -115,10 +123,17 @@ create table if not exists public.applications (
   candidate_id uuid references auth.users(id),
   name text not null,
   email text not null,
+  phone text,
+  location text,
+  desired_position text,
+  experience text,
   position text not null,
   reason text,
   cover_letter text,
   resume_url text,
+  consent_share_cv boolean not null default false,
+  consent_job_alerts boolean not null default false,
+  account_created boolean not null default false,
   status text default 'new'
 );
 alter table public.applications enable row level security;
@@ -134,6 +149,10 @@ create policy "Employers can view applications for their jobs" on public.applica
 drop policy if exists "Candidates can view own applications" on public.applications;
 create policy "Candidates can view own applications" on public.applications
   for select using (auth.uid() = candidate_id);
+drop policy if exists "Admins can view all applications" on public.applications;
+create policy "Admins can view all applications" on public.applications
+  for select using (exists (select 1 from public.user_roles
+                             where id = auth.uid() and role = 'admin'));
 
 -- ---------- hiring_requests ----------
 create table if not exists public.hiring_requests (
@@ -160,6 +179,10 @@ create policy "Everyone can insert requests" on public.hiring_requests
 drop policy if exists "Employers can view their own requests" on public.hiring_requests;
 create policy "Employers can view their own requests" on public.hiring_requests
   for select using (auth.uid() = employer_id);
+drop policy if exists "Admins can view all hiring requests" on public.hiring_requests;
+create policy "Admins can view all hiring requests" on public.hiring_requests
+  for select using (exists (select 1 from public.user_roles
+                             where id = auth.uid() and role = 'admin'));
 
 -- ---------- saved_jobs ----------
 create table if not exists public.saved_jobs (
@@ -186,6 +209,7 @@ create table if not exists public.candidate_profiles (
   full_name text,
   email text,
   phone text,
+  location text,
   resume_url text,
   created_at timestamptz not null default now()
 );
