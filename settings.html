@@ -185,11 +185,10 @@
                     .single();
 
                 if (profile && profile.resume_url) {
-                    // Resumes bucket is private — use a short-lived signed URL for your own CV
+                    // Resumes bucket is private — proxied through /cv (no supabase.co in browser)
                     let url = profile.resume_url;
                     if (!url.startsWith('http')) {
-                        const { data } = await supabase.storage.from('resumes').createSignedUrl(profile.resume_url, 3600);
-                        url = data?.signedUrl || url;
+                        url = await getResumeViewUrl(profile.resume_url) || '#';
                     }
 
                     document.getElementById('current-resume-link').innerHTML = `Current: <a href="${url}" target="_blank" style="color:var(--accent-color);">View Resume</a>`;
