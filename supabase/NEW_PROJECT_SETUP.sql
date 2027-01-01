@@ -31,10 +31,14 @@ create policy "Users can read own role" on public.user_roles
 drop policy if exists "Users can insert own role" on public.user_roles;
 create policy "Users can insert own role" on public.user_roles
   for insert with check (auth.uid() = id);
-drop policy if exists "Admins can read all roles" on public.user_roles;
-create policy "Admins can read all roles" on public.user_roles
-  for select using (exists (select 1 from public.user_roles ur
-                             where ur.id = auth.uid() and ur.role = 'admin'));
+-- NOTE: do NOT add an "admins read all user_roles" policy — querying
+-- user_roles inside its own policy causes infinite recursion in RLS.
+-- Use the security-definer helper below in policies on OTHER tables.
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.user_roles
+                     where id = auth.uid() and role = 'admin') $$;
 
 -- ---------- employers ----------
 create table if not exists public.employers (
@@ -62,8 +66,7 @@ create policy "Employers can insert their own profile" on public.employers
   for insert with check (true);
 drop policy if exists "Admins can view all employers" on public.employers;
 create policy "Admins can view all employers" on public.employers
-  for select using (exists (select 1 from public.user_roles
-                             where id = auth.uid() and role = 'admin'));
+  for select using (public.is_admin());
 
 -- ---------- jobs ----------
 create table if not exists public.jobs (
@@ -151,8 +154,7 @@ create policy "Candidates can view own applications" on public.applications
   for select using (auth.uid() = candidate_id);
 drop policy if exists "Admins can view all applications" on public.applications;
 create policy "Admins can view all applications" on public.applications
-  for select using (exists (select 1 from public.user_roles
-                             where id = auth.uid() and role = 'admin'));
+  for select using (public.is_admin());
 
 -- ---------- hiring_requests ----------
 create table if not exists public.hiring_requests (
@@ -181,8 +183,7 @@ create policy "Employers can view their own requests" on public.hiring_requests
   for select using (auth.uid() = employer_id);
 drop policy if exists "Admins can view all hiring requests" on public.hiring_requests;
 create policy "Admins can view all hiring requests" on public.hiring_requests
-  for select using (exists (select 1 from public.user_roles
-                             where id = auth.uid() and role = 'admin'));
+  for select using (public.is_admin());
 
 -- ---------- saved_jobs ----------
 create table if not exists public.saved_jobs (
@@ -219,16 +220,34 @@ create policy "Candidates can manage own profile" on public.candidate_profiles
   for all using (auth.uid() = id) with check (auth.uid() = id);
 
 -- ---------- storage buckets ----------
+-- resumes: PRIVATE (CVs only via signed URLs for admin / owning employer / candidate)
+-- logos: public (company logos are shown on job cards)
 insert into storage.buckets (id, name, public)
-values ('resumes', 'resumes', true), ('logos', 'logos', true)
-on conflict (id) do nothing;
+values ('resumes', 'resumes', false), ('logos', 'logos', true)
+on conflict (id) do update set public = excluded.public;
 
 drop policy if exists "Public Access" on storage.objects;
-create policy "Public Access" on storage.objects
-  for select using (bucket_id in ('resumes', 'logos'));
 drop policy if exists "Public Upload" on storage.objects;
-create policy "Public Upload" on storage.objects
-  for insert with check (bucket_id in ('resumes', 'logos'));
+drop policy if exists "Logos public read" on storage.objects;
+drop policy if exists "Logos authenticated upload" on storage.objects;
+drop policy if exists "Resumes upload" on storage.objects;
+drop policy if exists "Resumes restricted read" on storage.objects;
+create policy "Logos public read" on storage.objects
+  for select using (bucket_id = 'logos');
+create policy "Logos authenticated upload" on storage.objects
+  for insert to authenticated with check (bucket_id = 'logos');
+create policy "Resumes upload" on storage.objects
+  for insert with check (bucket_id = 'resumes');
+create policy "Resumes restricted read" on storage.objects
+  for select to authenticated using (
+    bucket_id = 'resumes' and (
+      owner = auth.uid()
+      or public.is_admin()
+      or exists (select 1 from public.applications a
+                 left join public.jobs j on j.id = a.job_id
+                 where a.resume_url = storage.objects.name
+                   and (a.candidate_id = auth.uid() or j.employer_id = auth.uid()))
+    ));
 
 -- =====================================================================
 -- SEED: Pot of Jollof Kitchen opening-team jobs (Woodvale, Westlands)
