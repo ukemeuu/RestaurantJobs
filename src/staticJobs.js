@@ -18,7 +18,7 @@ function applyText(role) {
 export const STATIC_JOBS = [
     {
         id: 'pot-of-jollof-chef',
-        title: `Chef – ${COMPANY}`,
+        title: `Chefs – ${COMPANY}`,
         company: COMPANY,
         location: LOCATION,
         type: 'Full-time',
@@ -31,11 +31,11 @@ export const STATIC_JOBS = [
         features: { highlight: true },
         apply_email: APPLY_EMAIL,
         created_at: '2026-12-30T00:00:00Z',
-        description: `${COMPANY} is opening soon in Woodvale, Westlands, Nairobi, and we are hiring a Chef to join the opening team.\n\nYou will prepare our signature jollof and main dishes to a consistent, high standard, help set up the kitchen before opening, and ensure every plate that leaves the pass is hot, fresh and flavourful. You will also support food safety and hygiene standards, manage your station, and help train kitchen assistants.\n\nRequirements:\n• Proven experience as a Chef in a busy restaurant or hotel kitchen\n• Strong knowledge of jollof and West African dishes is a strong advantage\n• Good understanding of food hygiene and kitchen safety\n• Ability to work well in a team during busy service\n• Available to start before opening\n\nSalary: negotiable, based on experience.` + applyText('Chef'),
+        description: `${COMPANY} is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Chefs to join the opening team.\n\nYou will prepare our signature jollof and main dishes to a consistent, high standard, help set up the kitchen before opening, and ensure every plate that leaves the pass is hot, fresh and flavourful. You will also support food safety and hygiene standards, manage your station, and help train kitchen assistants.\n\nRequirements:\n• Proven experience as a Chef in a busy restaurant or hotel kitchen\n• Strong knowledge of jollof and West African dishes is a strong advantage\n• Good understanding of food hygiene and kitchen safety\n• Ability to work well in a team during busy service\n• Available to start before opening\n\nSalary: negotiable, based on experience.` + applyText('Chefs'),
     },
     {
         id: 'pot-of-jollof-waiter',
-        title: `Waiter – ${COMPANY}`,
+        title: `Waiters – ${COMPANY}`,
         company: COMPANY,
         location: LOCATION,
         type: 'Full-time',
@@ -48,11 +48,11 @@ export const STATIC_JOBS = [
         features: { highlight: true },
         apply_email: APPLY_EMAIL,
         created_at: '2026-12-30T00:00:00Z',
-        description: `${COMPANY} is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Waiters to join the opening team.\n\nYou will welcome guests, take orders, serve food and drinks with a smile, and make sure every guest has a warm, memorable dining experience. You will work closely with the kitchen and fellow servers during lunch and dinner service.\n\nRequirements:\n• Friendly, polite and well-presented with good communication skills\n• Previous serving experience is an advantage, but fresh talent with the right attitude is welcome\n• Ability to work weekends and evenings\n• Available to start before opening\n\nSalary: negotiable, based on experience.` + applyText('Waiter'),
+        description: `${COMPANY} is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Waiters to join the opening team.\n\nYou will welcome guests, take orders, serve food and drinks with a smile, and make sure every guest has a warm, memorable dining experience. You will work closely with the kitchen and fellow servers during lunch and dinner service.\n\nRequirements:\n• Friendly, polite and well-presented with good communication skills\n• Previous serving experience is an advantage, but fresh talent with the right attitude is welcome\n• Ability to work weekends and evenings\n• Available to start before opening\n\nSalary: negotiable, based on experience.` + applyText('Waiters'),
     },
     {
         id: 'pot-of-jollof-kitchen-assistant',
-        title: `Kitchen Assistant – ${COMPANY}`,
+        title: `Kitchen Assistants – ${COMPANY}`,
         company: COMPANY,
         location: LOCATION,
         type: 'Full-time',
@@ -65,7 +65,7 @@ export const STATIC_JOBS = [
         features: { highlight: true },
         apply_email: APPLY_EMAIL,
         created_at: '2026-12-30T00:00:00Z',
-        description: `${COMPANY} is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Kitchen Assistants to join the opening team.\n\nYou will support the chefs with food preparation, keep stations clean and organised, wash dishes and utensils, receive and store deliveries, and follow hygiene and safety standards at all times. This is a great entry point into a professional kitchen, with room to grow.\n\nRequirements:\n• Hardworking, reliable and eager to learn\n• Good hygiene habits and attention to detail\n• Ability to stand for long periods and work in a busy kitchen\n• Previous kitchen experience is an advantage, not a requirement\n• Available to start before opening\n\nSalary: negotiable, based on experience.` + applyText('Kitchen Assistant'),
+        description: `${COMPANY} is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Kitchen Assistants to join the opening team.\n\nYou will support the chefs with food preparation, keep stations clean and organised, wash dishes and utensils, receive and store deliveries, and follow hygiene and safety standards at all times. This is a great entry point into a professional kitchen, with room to grow.\n\nRequirements:\n• Hardworking, reliable and eager to learn\n• Good hygiene habits and attention to detail\n• Ability to stand for long periods and work in a busy kitchen\n• Previous kitchen experience is an advantage, not a requirement\n• Available to start before opening\n\nSalary: negotiable, based on experience.` + applyText('Kitchen Assistants'),
     },
 ];
 
