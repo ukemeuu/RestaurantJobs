@@ -44,6 +44,7 @@ export default defineConfig({
                 // Pages added 2026-12-30: these existed on the old hosting but
                 // were missing from the Vite build, so they 404'd on Cloudflare
                 // Pages (restaurantjobs.pages.dev) — part of the "site down" bug.
+                adminDashboard: resolve(__dirname, 'admin-dashboard.html'),
                 adminJobs: resolve(__dirname, 'admin-jobs.html'),
                 editJob: resolve(__dirname, 'edit-job.html'),
                 employerProfile: resolve(__dirname, 'employer-profile.html'),

@@ -44,18 +44,18 @@
 
 <body>
     <nav class="container">
-        <a href="/employer-dashboard.html" class="nav-brand">Restaurant<span
-                style="color: var(--accent-color);">Jobs</span></a>
+        <a href="/admin-dashboard.html" class="nav-brand">Restaurant<span
+                style="color: var(--accent-color);">Jobs</span> <span style="font-size: 0.85rem; color: var(--text-muted);">Admin</span></a>
 
         <div id="nav-links" class="nav-links">
-            <a href="/employer-dashboard.html">← Dashboard</a>
+            <a href="/admin-dashboard.html">← Admin Dashboard</a>
             <button onclick="logout()" class="btn-secondary">Logout</button>
         </div>
     </nav>
 
     <main class="container" style="padding: 40px 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
-            <h1>Dashboard</h1>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 30px;">
+            <h1 style="margin: 0;">Job Moderation</h1>
 
             <select id="status-filter" style="padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
                 <option value="all">All Statuses</option>
@@ -88,7 +88,7 @@
 
         if (!roleData || roleData.role !== 'admin') {
             alert('Access Denied: Admins only.');
-            window.location.href = '/employer-dashboard.html';
+            window.location.href = '/admin-dashboard.html';
         }
 
         window.logout = async function () {
@@ -101,10 +101,7 @@
             const filter = document.getElementById('status-filter').value;
             let query = supabase
                 .from('jobs')
-                .select(`
-                    *,
-                    employers (company_name, logo_url)
-                `)
+                .select('*')
                 .order('created_at', { ascending: false });
 
             if (filter !== 'all') {
@@ -127,13 +124,22 @@
                 return;
             }
 
+            // Employers lookup (no FK jobs->employers, so PostgREST embed is unavailable;
+            // fetch separately and map by employer_id = employers.id)
+            const { data: employers } = await supabase
+                .from('employers')
+                .select('id, company_name, logo_url');
+            const employerMap = {};
+            (employers || []).forEach(emp => { employerMap[emp.id] = emp; });
+
             if (jobs && jobs.length > 0) {
                 jobs.forEach(job => {
                     const row = document.createElement('div');
                     row.style.cssText = 'padding: 20px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; gap: 20px;';
 
-                    const companyName = job.employers?.company_name || 'Unknown Company';
-                    const logo = job.employers?.logo_url || '/company-logo.png';
+                    const employer = employerMap[job.employer_id];
+                    const companyName = employer?.company_name || job.company_name || 'RestaurantJobs (Internal)';
+                    const logo = employer?.logo_url || job.logo_url || '/company-logo.png';
                     const badgeClass = `badge-${job.status}`;
 
                     row.innerHTML = `

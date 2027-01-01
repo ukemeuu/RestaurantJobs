@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Dashboard | RestaurantJobs Kenya</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:wght@500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+    <style>
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card { text-align: center; padding: 25px 15px; }
+        .stat-num { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
+        .stat-label { color: var(--text-muted); font-weight: 600; margin-top: 6px; }
+        .admin-badge {
+            background: #f57f17; color: #fff; font-size: 0.7rem; font-weight: 800;
+            padding: 3px 10px; border-radius: 20px; text-transform: uppercase; vertical-align: middle;
+        }
+        .consent-badge {
+            display: inline-block; font-size: 0.75rem; font-weight: 700;
+            background: #e8f5e9; color: #2e7d32; border-radius: 20px; padding: 2px 9px; margin-left: 6px;
+        }
+        .admin-row {
+            padding: 16px 20px; border-bottom: 1px solid #f0f0f0;
+            display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;
+        }
+        .admin-row:last-child { border-bottom: none; }
+        .admin-meta { font-size: 0.9rem; color: #777; margin-top: 3px; }
+        .section-title { margin: 0 0 5px 0; font-size: 1.4rem; }
+        .section-sub { color: var(--text-muted); margin: 0 0 15px 0; }
+    </style>
+</head>
+
+<body>
+    <nav class="container">
+        <a href="/admin-dashboard.html" class="nav-brand">Restaurant<span
+                style="color: var(--accent-color);">Jobs</span>
+            <span class="admin-badge">Super Admin</span></a>
+
+        <div id="nav-links" class="nav-links">
+            <a href="/admin-jobs.html">Job Moderation</a>
+            <a href="/admin-employers.html">Employers</a>
+            <a href="/">View Site</a>
+            <button onclick="logout()" class="btn-secondary">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container" style="padding: 40px 20px;">
+        <h1 style="margin-bottom: 5px;">Super Admin Dashboard</h1>
+        <p id="welcome-msg" style="color: var(--text-muted); margin-bottom: 30px;">Loading your account…</p>
+
+        <!-- Stats -->
+        <div class="stat-grid">
+            <div class="card stat-card">
+                <div class="stat-num" id="stat-pending">–</div>
+                <div class="stat-label">Jobs awaiting review</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-num" id="stat-published">–</div>
+                <div class="stat-label">Published jobs</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-num" id="stat-applications">–</div>
+                <div class="stat-label">Applications received</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-num" id="stat-employers">–</div>
+                <div class="stat-label">Registered employers</div>
+            </div>
+        </div>
+
+        <!-- Pending moderation -->
+        <div class="card" style="padding: 25px; margin-bottom: 30px;">
+            <h2 class="section-title">Pending job review</h2>
+            <p class="section-sub">Approve jobs to publish them, or reject unsuitable listings.</p>
+            <div id="pending-list"><p style="color:#999;">Loading…</p></div>
+            <p style="margin-top: 12px;"><a href="/admin-jobs.html">Open full job moderation →</a></p>
+        </div>
+
+        <!-- Recent applications -->
+        <div class="card" style="padding: 25px; margin-bottom: 30px;">
+            <h2 class="section-title">Recent applications</h2>
+            <p class="section-sub">Latest applicants across all jobs. Badges show their consent choices.</p>
+            <div id="applications-list"><p style="color:#999;">Loading…</p></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px;">
+            <!-- Employers -->
+            <div class="card" style="padding: 25px;">
+                <h2 class="section-title">Recent employers</h2>
+                <p class="section-sub"><a href="/admin-employers.html">Manage all employers →</a></p>
+                <div id="employers-list"><p style="color:#999;">Loading…</p></div>
+            </div>
+
+            <!-- Hiring requests -->
+            <div class="card" style="padding: 25px;">
+                <h2 class="section-title">Hiring requests</h2>
+                <p class="section-sub">Agency hiring enquiries from employers.</p>
+                <div id="hiring-list"><p style="color:#999;">Loading…</p></div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { supabase } from './src/supabaseClient.js';
+
+        // Auth & role guard (Super Admins only)
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) window.location.href = '/employer-login.html';
+
+        const { data: roleData } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('id', user.id)
+            .single();
+
+        if (!roleData || roleData.role !== 'admin') {
+            alert('Access Denied: Super Admins only.');
+            window.location.href = '/employer-dashboard.html';
+        }
+
+        document.getElementById('welcome-msg').innerText = `Signed in as ${user.email}`;
+
+        window.logout = async function () {
+            await supabase.auth.signOut();
+            window.location.href = '/';
+        };
+
+        const fmtDate = (d) => d ? new Date(d).toLocaleDateString() : '—';
+        const esc = (s) => String(s ?? '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+
+        async function countOf(table, apply) {
+            let q = supabase.from(table).select('id', { count: 'exact', head: true });
+            if (apply) q = apply(q);
+            const { count, error } = await q;
+            return error ? '–' : (count ?? 0);
+        }
+
+        async function loadDashboard() {
+            // Stats
+            document.getElementById('stat-pending').innerText =
+                await countOf('jobs', q => q.eq('status', 'pending'));
+            document.getElementById('stat-published').innerText =
+                await countOf('jobs', q => q.in('status', ['published', 'approved']));
+            document.getElementById('stat-applications').innerText =
+                await countOf('applications');
+            document.getElementById('stat-employers').innerText =
+                await countOf('employers');
+
+            // Employers map for company names (no jobs->employers FK embed available)
+            const { data: employers } = await supabase
+                .from('employers')
+                .select('id, company_name, logo_url');
+            const employerMap = {};
+            (employers || []).forEach(e => { employerMap[e.id] = e; });
+            const companyOf = (job) =>
+                employerMap[job.employer_id]?.company_name || job.company_name || 'RestaurantJobs (Internal)';
+
+            // Pending jobs
+            const pendingList = document.getElementById('pending-list');
+            const { data: pendingJobs, error: pendingErr } = await supabase
+                .from('jobs')
+                .select('*')
+                .eq('status', 'pending')
+                .order('created_at', { ascending: false })
+                .limit(10);
+
+            if (pendingErr) {
+                pendingList.innerHTML = `<p style="color:#c62828;">Error loading jobs: ${esc(pendingErr.message)}</p>`;
+            } else if (!pendingJobs || pendingJobs.length === 0) {
+                pendingList.innerHTML = '<p style="color:#999;">🎉 Nothing awaiting review.</p>';
+            } else {
+                pendingList.innerHTML = '';
+                pendingJobs.forEach(job => {
+                    const row = document.createElement('div');
+                    row.className = 'admin-row';
+                    row.innerHTML = `
+                        <div style="flex:1; min-width: 240px;">
+                            <div style="font-weight:700;">${esc(job.title)}</div>
+                            <div class="admin-meta">${esc(companyOf(job))} • 📍 ${esc(job.location)} • ${esc(job.type)} • ${fmtDate(job.created_at)}</div>
+                        </div>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn" style="padding:8px 15px;" onclick="updateJobStatus('${job.id}', 'approved')">Approve</button>
+                            <button class="btn-secondary" style="padding:8px 15px; color:#c62828; border-color:#ffcdd2; background:#ffebee;" onclick="updateJobStatus('${job.id}', 'rejected')">Reject</button>
+                        </div>`;
+                    pendingList.appendChild(row);
+                });
+            }
+
+            // Recent applications
+            const appsList = document.getElementById('applications-list');
+            const { data: applications, error: appsErr } = await supabase
+                .from('applications')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(10);
+
+            if (appsErr) {
+                appsList.innerHTML = `<p style="color:#c62828;">Error loading applications: ${esc(appsErr.message)}</p>`;
+            } else if (!applications || applications.length === 0) {
+                appsList.innerHTML = '<p style="color:#999;">No applications yet.</p>';
+            } else {
+                appsList.innerHTML = '';
+                applications.forEach(app => {
+                    const cvUrl = app.resume_url
+                        ? supabase.storage.from('resumes').getPublicUrl(app.resume_url).data.publicUrl
+                        : null;
+                    const row = document.createElement('div');
+                    row.className = 'admin-row';
+                    row.innerHTML = `
+                        <div style="flex:1; min-width: 260px;">
+                            <div style="font-weight:700;">${esc(app.name)} — ${esc(app.position || app.desired_position || 'Application')}
+                                ${app.consent_share_cv ? '<span class="consent-badge">✓ Share CV</span>' : ''}
+                                ${app.consent_job_alerts ? '<span class="consent-badge">✓ Job alerts</span>' : ''}
+                                ${app.account_created ? '<span class="consent-badge">✓ Account created</span>' : ''}
+                            </div>
+                            <div class="admin-meta">📍 ${esc(app.location || '—')} • 📞 ${esc(app.phone || '—')} • ✉️ ${esc(app.email)} • ${fmtDate(app.created_at)}${app.status ? ' • ' + esc(app.status) : ''}</div>
+                        </div>
+                        ${cvUrl ? `<a class="btn-secondary" style="padding:8px 15px;" href="${cvUrl}" target="_blank" rel="noopener">View CV</a>` : ''}`;
+                    appsList.appendChild(row);
+                });
+            }
+
+            // Recent employers
+            const empList = document.getElementById('employers-list');
+            const { data: recentEmployers } = await supabase
+                .from('employers')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(5);
+            if (!recentEmployers || recentEmployers.length === 0) {
+                empList.innerHTML = '<p style="color:#999;">No employers yet.</p>';
+            } else {
+                empList.innerHTML = '';
+                recentEmployers.forEach(emp => {
+                    const row = document.createElement('div');
+                    row.className = 'admin-row';
+                    row.innerHTML = `
+                        <div>
+                            <div style="font-weight:700;">${esc(emp.company_name || emp.org_name || 'Employer')}</div>
+                            <div class="admin-meta">✉️ ${esc(emp.poc_email || '—')} • 📞 ${esc(emp.poc_phone || '—')}</div>
+                        </div>`;
+                    empList.appendChild(row);
+                });
+            }
+
+            // Hiring requests
+            const hireList = document.getElementById('hiring-list');
+            const { data: hiringRequests } = await supabase
+                .from('hiring_requests')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(5);
+            if (!hiringRequests || hiringRequests.length === 0) {
+                hireList.innerHTML = '<p style="color:#999;">No hiring requests yet.</p>';
+            } else {
+                hireList.innerHTML = '';
+                hiringRequests.forEach(req => {
+                    const row = document.createElement('div');
+                    row.className = 'admin-row';
+                    row.innerHTML = `
+                        <div>
+                            <div style="font-weight:700;">${esc(req.title)} <span class="consent-badge">${esc(req.status || 'new')}</span></div>
+                            <div class="admin-meta">${esc(req.org_name || req.contact_name || '')} • ✉️ ${esc(req.contact_email || '—')} • ${fmtDate(req.created_at)}</div>
+                        </div>`;
+                    hireList.appendChild(row);
+                });
+            }
+        }
+
+        window.updateJobStatus = async function (jobId, newStatus) {
+            if (!confirm(`Mark this job as ${newStatus}?`)) return;
+            const { error } = await supabase
+                .from('jobs')
+                .update({ status: newStatus })
+                .eq('id', jobId);
+            if (error) alert('Error: ' + error.message);
+            else loadDashboard();
+        };
+
+        loadDashboard();
+    </script>
+</body>
+
+</html>

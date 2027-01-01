@@ -317,7 +317,7 @@
         <div class="typeform-header">
             <a href="/" class="typeform-logo">RestaurantJobs</a>
             <div class="typeform-progress">
-                <span id="current-step">1</span> / <span id="total-steps">8</span>
+                <span id="current-step">1</span> / <span id="total-steps">7</span>
             </div>
         </div>
 
@@ -369,21 +369,14 @@
                 </div>
             </div>
 
-            <!-- Question 4: Location -->
+            <!-- Question 4: Where you stay -->
             <div class="question-container" data-question="4">
                 <div class="question-content">
-                    <div class="question-number">4 → Location</div>
-                    <h1 class="question-text">Where are you based?</h1>
-                    <select class="answer-input" id="location" name="location" required>
-                        <option value="">Choose your location</option>
-                        <option value="Nairobi">Nairobi</option>
-                        <option value="Mombasa">Mombasa</option>
-                        <option value="Kisumu">Kisumu</option>
-                        <option value="Nakuru">Nakuru</option>
-                        <option value="Eldoret">Eldoret</option>
-                        <option value="Thika">Thika</option>
-                        <option value="Other">Other</option>
-                    </select>
+                    <div class="question-number">4 → Where you stay</div>
+                    <h1 class="question-text">Where do you stay?</h1>
+                    <input type="text" class="answer-input" id="location" name="location"
+                        placeholder="e.g. Ruaka, Kiambu — or Dandora, Nairobi" required autocomplete="street-address">
+                    <p class="hint-text">Your area/estate and town — we use this to match you with nearby jobs.</p>
                     <div class="navigation-buttons">
                         <button type="button" class="nav-btn secondary" onclick="prevQuestion()">← Back</button>
                         <button type="button" class="nav-btn" onclick="nextQuestion()">OK ✓</button>
@@ -396,18 +389,21 @@
                 <div class="question-content">
                     <div class="question-number">5 → Position</div>
                     <h1 class="question-text">What position are you applying for?</h1>
-                    <select class="answer-input" id="desired-position" name="desired_position" required>
-                        <option value="">Select position</option>
-                        <option value="Chef">Chef</option>
-                        <option value="Sous Chef">Sous Chef</option>
-                        <option value="Commis Chef">Commis Chef</option>
-                        <option value="Waiter/Waitress">Waiter/Waitress</option>
-                        <option value="Bartender">Bartender</option>
-                        <option value="Barista">Barista</option>
-                        <option value="Restaurant Manager">Restaurant Manager</option>
-                        <option value="Kitchen Assistant">Kitchen Assistant</option>
-                        <option value="Other">Other</option>
-                    </select>
+                    <input type="text" class="answer-input" id="desired-position" name="desired_position"
+                        list="position-suggestions" placeholder="e.g. Chef, Waiter, Bartender..." required>
+                    <datalist id="position-suggestions">
+                        <option value="Chef"></option>
+                        <option value="Sous Chef"></option>
+                        <option value="Commis Chef"></option>
+                        <option value="Waiter"></option>
+                        <option value="Waitress"></option>
+                        <option value="Bartender"></option>
+                        <option value="Barista"></option>
+                        <option value="Restaurant Manager"></option>
+                        <option value="Kitchen Assistant"></option>
+                        <option value="Housekeeping"></option>
+                        <option value="Receptionist"></option>
+                    </datalist>
                     <div class="navigation-buttons">
                         <button type="button" class="nav-btn secondary" onclick="prevQuestion()">← Back</button>
                         <button type="button" class="nav-btn" onclick="nextQuestion()">OK ✓</button>
@@ -415,30 +411,10 @@
                 </div>
             </div>
 
-            <!-- Question 6: Experience -->
+            <!-- Question 6: Cover Letter -->
             <div class="question-container" data-question="6">
                 <div class="question-content">
-                    <div class="question-number">6 → Experience</div>
-                    <h1 class="question-text">How many years of experience do you have?</h1>
-                    <select class="answer-input" id="experience" name="experience" required>
-                        <option value="">Select experience level</option>
-                        <option value="0-1">Less than 1 year</option>
-                        <option value="1-2">1-2 years</option>
-                        <option value="2-5">2-5 years</option>
-                        <option value="5-10">5-10 years</option>
-                        <option value="10+">10+ years</option>
-                    </select>
-                    <div class="navigation-buttons">
-                        <button type="button" class="nav-btn secondary" onclick="prevQuestion()">← Back</button>
-                        <button type="button" class="nav-btn" onclick="nextQuestion()">OK ✓</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Question 7: Cover Letter -->
-            <div class="question-container" data-question="7">
-                <div class="question-content">
-                    <div class="question-number">7 → About You</div>
+                    <div class="question-number">6 → About You</div>
                     <h1 class="question-text">Why are you a good fit for this position?</h1>
                     <textarea class="answer-input" id="cover-letter" name="cover_letter" required
                         placeholder="Tell us about your relevant experience, skills, and why you're interested in this role..."></textarea>
@@ -450,10 +426,10 @@
                 </div>
             </div>
 
-            <!-- Question 8: Resume Upload -->
-            <div class="question-container" data-question="8">
+            <!-- Final step: CV upload + consents + optional account -->
+            <div class="question-container" data-question="7">
                 <div class="question-content">
-                    <div class="question-number">8 → Resume</div>
+                    <div class="question-number">Finally → CV &amp; choices</div>
                     <h1 class="question-text">Upload your resume/CV</h1>
                     <div class="file-upload-box" id="file-upload-box"
                         onclick="document.getElementById('resume').click()">
@@ -469,11 +445,26 @@
                     <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" required
                         style="display: none;">
 
-                    <div style="margin-top: 30px;">
-                        <label style="color: white; display: flex; align-items: center; gap: 10px; cursor: pointer;">
-                            <input type="checkbox" id="consent" required style="width: 20px; height: 20px;">
-                            <span>I consent to the processing of my personal data for recruitment purposes</span>
+                    <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 14px;">
+                        <label style="color: white; display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="consent-share-cv" name="consent_share_cv" style="width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px;">
+                            <span>Yes — share my CV with other employers for jobs you think I fit</span>
                         </label>
+                        <label style="color: white; display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="consent-job-alerts" name="consent_job_alerts" style="width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px;">
+                            <span>Yes — send me job alerts for matching roles (to the email/phone above)</span>
+                        </label>
+                        <label style="color: white; display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="create-account" name="create_account" style="width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px;">
+                            <span>Create a RestaurantJobs account for me</span>
+                        </label>
+                        <div id="account-password-wrap" style="display: none; margin-left: 30px;">
+                            <label for="account-password" style="color: white; display: block; margin-bottom: 6px;">Choose a password for your account</label>
+                            <input type="password" id="account-password" class="answer-input" autocomplete="new-password"
+                                placeholder="Minimum 6 characters">
+                            <p class="hint-text">We'll create your account using the email and phone number you gave above.</p>
+                        </div>
+                        <p class="hint-text">By applying, you agree to us processing your application for this role.</p>
                     </div>
 
                     <div class="navigation-buttons">
@@ -489,7 +480,7 @@
         <div class="success-screen" id="success-screen">
             <div class="success-icon">✓</div>
             <h1 class="success-title">Application Submitted!</h1>
-            <p class="success-text">
+            <p class="success-text" id="success-text">
                 Thank you for applying. We'll review your application and get back to you soon.
             </p>
             <a href="/jobs.html" class="nav-btn">Browse More Jobs</a>
@@ -510,9 +501,26 @@
         if (jobId) {
             document.getElementById('job-id').value = jobId;
         }
+        // Pre-fill the role question from the job the applicant came from
+        // ("Chefs – Pot of Jollof Kitchen" -> "Chefs")
+        if (jobTitle && jobTitle !== 'a Position') {
+            const roleField = document.getElementById('desired-position');
+            if (roleField && !roleField.value) roleField.value = jobTitle.split(' – ')[0];
+        }
+
+        // "Create an account" reveals the password field
+        const createAccountBox = document.getElementById('create-account');
+        const passwordWrap = document.getElementById('account-password-wrap');
+        const passwordInput = document.getElementById('account-password');
+        createAccountBox.addEventListener('change', () => {
+            const on = createAccountBox.checked;
+            passwordWrap.style.display = on ? 'block' : 'none';
+            passwordInput.required = on;
+            if (on) setTimeout(() => passwordInput.focus(), 50);
+        });
 
         let currentQuestion = 1;
-        const totalQuestions = 8;
+        const totalQuestions = 7;
         document.getElementById('total-steps').textContent = totalQuestions;
 
         window.nextQuestion = function () {
@@ -599,6 +607,13 @@
                 return;
             }
 
+            // Validate optional account password before uploading anything
+            if (createAccountBox.checked && document.getElementById('account-password').value.length < 6) {
+                errorDiv.textContent = 'Please choose a password of at least 6 characters for your account — or untick "Create an account".';
+                errorDiv.classList.add('show');
+                return;
+            }
+
             submitBtn.disabled = true;
             submitBtn.textContent = 'Submitting...';
             errorDiv.classList.remove('show');
@@ -629,6 +644,42 @@
 
                 // Get logged in user if any
                 const { data: { user } } = await supabase.auth.getUser();
+                let candidateId = user ? user.id : null;
+                let accountCreated = false;
+
+                // Optional account creation (email/phone come from the questions above).
+                // Never block the application if account creation fails (e.g. email already registered).
+                if (createAccountBox.checked && !user) {
+                    try {
+                        const password = document.getElementById('account-password').value;
+                        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+                            email: applicantEmail,
+                            password: password,
+                            options: { data: { full_name: applicantName } }
+                        });
+                        if (!signUpError && signUpData.user) {
+                            accountCreated = true;
+                            candidateId = signUpData.user.id;
+                            await supabase.from('user_roles')
+                                .insert({ id: candidateId, role: 'candidate' });
+                            await supabase.from('candidate_profiles')
+                                .upsert({
+                                    id: candidateId,
+                                    full_name: applicantName,
+                                    email: applicantEmail,
+                                    phone: phone,
+                                    location: location
+                                });
+                        } else {
+                            console.warn('Account creation skipped:', signUpError?.message);
+                        }
+                    } catch (acctErr) {
+                        console.warn('Account creation skipped:', acctErr);
+                    }
+                }
+
+                // Only real job UUIDs link to a job row; static listings (slugs) stay as position text
+                const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v || '');
 
                 // Insert application
                 const { error: insertError } = await supabase
@@ -640,17 +691,24 @@
                         location: location,
                         position: position,
                         desired_position: desiredPosition,
-                        experience: experience,
+                        experience: experience || null,
                         cover_letter: coverLetter,
                         resume_url: filePath,
-                        job_id: job_id || null,
-                        candidate_id: user ? user.id : null, // Link to user if logged in
+                        job_id: isUuid(job_id) ? job_id : null,
+                        candidate_id: candidateId,
+                        consent_share_cv: document.getElementById('consent-share-cv').checked,
+                        consent_job_alerts: document.getElementById('consent-job-alerts').checked,
+                        account_created: accountCreated,
                         status: 'pending'
                     }]);
 
                 if (insertError) throw insertError;
 
                 // Show success
+                if (accountCreated) {
+                    document.getElementById('success-text').innerText =
+                        'Thank you for applying — and welcome! Your RestaurantJobs account has been created with the email above, so you can sign in anytime to track your applications.';
+                }
                 document.querySelector('.typeform-container form').style.display = 'none';
                 document.querySelector('.typeform-header').style.display = 'none';
                 document.getElementById('success-screen').classList.add('active');

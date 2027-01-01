@@ -238,15 +238,9 @@
 
                 // Update Apply Button
                 const applyBtn = document.getElementById('apply-btn');
-                if (job.apply_email || job.source === 'static') {
-                    // Static listing: applications go straight to the employer's inbox
-                    const subject = encodeURIComponent(`${job.title.replace(/\s*–.*$/, '')} – ${job.company || job.title} application`);
-                    applyBtn.href = `mailto:${job.apply_email}?subject=${subject}`;
-                    applyBtn.innerText = `Apply by Email: ${job.apply_email}`;
-                } else {
-                    const applyLink = `/apply.html?jobId=${job.id}&jobTitle=${encodeURIComponent(job.title)}`;
-                    applyBtn.href = applyLink;
-                }
+                // All listings (DB jobs and static listings) use the same application flow;
+                // static slugs are stored as position text with job_id = null.
+                applyBtn.href = `/apply.html?jobId=${job.id}&jobTitle=${encodeURIComponent(job.title)}`;
 
                 // Dynamic SEO & Social Tags
                 document.title = job.company
