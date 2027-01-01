@@ -227,17 +227,17 @@ create policy "Public Upload" on storage.objects
 insert into public.jobs (title, company_name, type, location, description,
                          experience_level, status, source, features)
 select * from (values
-  ('Chef – Pot of Jollof Kitchen', 'Pot of Jollof Kitchen', 'Full-time',
+  ('Chefs – Pot of Jollof Kitchen', 'Pot of Jollof Kitchen', 'Full-time',
    'Woodvale, Westlands, Nairobi',
-   'Pot of Jollof Kitchen is opening soon in Woodvale, Westlands, Nairobi, and we are hiring a Chef to join the opening team. Email your CV to applications@restaurantjobs.co.ke with the subject "Chef – Pot of Jollof Kitchen application".',
+   'Pot of Jollof Kitchen is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Chefs to join the opening team. Email your CV to applications@restaurantjobs.co.ke with the subject "Chefs – Pot of Jollof Kitchen application".',
    'Mid', 'published', 'internal', '{"highlight": true}'::jsonb),
-  ('Waiter – Pot of Jollof Kitchen', 'Pot of Jollof Kitchen', 'Full-time',
+  ('Waiters – Pot of Jollof Kitchen', 'Pot of Jollof Kitchen', 'Full-time',
    'Woodvale, Westlands, Nairobi',
-   'Pot of Jollof Kitchen is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Waiters to join the opening team. Email your CV to applications@restaurantjobs.co.ke with the subject "Waiter – Pot of Jollof Kitchen application".',
+   'Pot of Jollof Kitchen is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Waiters to join the opening team. Email your CV to applications@restaurantjobs.co.ke with the subject "Waiters – Pot of Jollof Kitchen application".',
    'Entry', 'published', 'internal', '{"highlight": true}'::jsonb),
-  ('Kitchen Assistant – Pot of Jollof Kitchen', 'Pot of Jollof Kitchen', 'Full-time',
+  ('Kitchen Assistants – Pot of Jollof Kitchen', 'Pot of Jollof Kitchen', 'Full-time',
    'Woodvale, Westlands, Nairobi',
-   'Pot of Jollof Kitchen is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Kitchen Assistants to join the opening team. Email your CV to applications@restaurantjobs.co.ke with the subject "Kitchen Assistant – Pot of Jollof Kitchen application".',
+   'Pot of Jollof Kitchen is opening soon in Woodvale, Westlands, Nairobi, and we are hiring Kitchen Assistants to join the opening team. Email your CV to applications@restaurantjobs.co.ke with the subject "Kitchen Assistants – Pot of Jollof Kitchen application".',
    'Entry', 'published', 'internal', '{"highlight": true}'::jsonb)
 ) as v(title, company_name, type, location, description,
         experience_level, status, source, features)
