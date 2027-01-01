@@ -24,21 +24,23 @@
 - ✅ Nameservers changed at hosting.com (old KWE panel) from
   `ns1`/`ns2.dns-parking.com` to `carlane.ns.cloudflare.com` +
   `dale.ns.cloudflare.com`. DNS Setup = Full, Free plan selected.
-- ⏳ **Remaining, in order:**
-  1. Wait for the `.ke` registry (KeNIC) to publish the new nameservers —
-     typically minutes to ~2 hours. Zone is `pending`; it becomes Active
-     automatically once Cloudflare sees carlane/dale live.
-  2. When Active: Zoho Admin → Domains → restaurantjobs.co.ke →
-     **Verify TXT Record** (value `zoho-verification=zb00927235.zmverify.zoho.com`
-     is already in Cloudflare DNS), then enable **DKIM** (copy Zoho's DKIM
-     value into a new Cloudflare TXT record `zoho._domainkey.restaurantjobs.co.ke`,
-     then Verify), and confirm MX + SPF show as verified.
-  3. Zoho → Users → Mike → Mailbox Settings → Email Alias → Add
-     `applications@restaurantjobs.co.ke` (only listed once the domain is
-     verified). Test inbound/outbound mail.
-  4. Verify <https://restaurantjobs.co.ke/jobs.html> shows the 3 roles.
-     (During the wait the site is live on
-     <https://restaurantjobs.ukemeuuuu.workers.dev>.)
+- ✅ **2027-01-01: zone Active** (propagated via KeNIC), site live at
+  <https://restaurantjobs.co.ke> — `/jobs.html` shows the 3 Pot of Jollof
+  roles on the real domain.
+- ✅ Zoho domain verified (TXT), MX + SPF + DKIM verified — domain status
+  **Completed** in Zoho Admin. DKIM selector is `zmail._domainkey`
+  (actual record added to Cloudflare DNS).
+- ✅ **Email alias created:** `applications@restaurantjobs.co.ke`
+  (display name "RestaurantJobs Applications") on mike@manipos.com.
+  Test message sent via Zoho Mail delivered to the inbox (unread 12 → 13).
+
+## Next steps (nothing blocking the site)
+
+- Optional: send a test application from a personal Gmail to
+  `applications@restaurantjobs.co.ke` to confirm external inbound routing.
+- New database (Supabase) so auth/applications work in-app again: see
+  `NEW_DATABASE_SETUP.md`. Until then, job applications go to the email
+  alias above and listings are static (`src/staticJobs.js`).
 
 ## Diagnosis (checked 2026-12-30)
 
