@@ -245,7 +245,7 @@ create policy "Resumes restricted read" on storage.objects
       or public.is_admin()
       or exists (select 1 from public.applications a
                  left join public.jobs j on j.id = a.job_id
-                 where a.resume_url = storage.objects.name
+                 where (a.resume_url = storage.objects.name or a.resume_url = 'resumes/' || storage.objects.name)
                    and (a.candidate_id = auth.uid() or j.employer_id = auth.uid()))
     ));
 
