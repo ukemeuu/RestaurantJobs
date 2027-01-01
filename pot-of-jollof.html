@@ -105,8 +105,12 @@
                 card.style.display = 'flex';
                 card.style.flexDirection = 'column';
                 const applyUrl = `/apply.html?jobId=${job.id}&jobTitle=${encodeURIComponent(job.title)}`;
+                const logoSrc = job.logo_url || '/company-logo.png';
                 card.innerHTML = `
-                    <h3 style="margin-bottom: 5px;">${job.title}</h3>
+                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 10px;">
+                        <img src="${logoSrc}" alt="${job.company || 'Pot of Jollof Kitchen'} logo" loading="lazy" onerror="this.onerror=null; this.src='/company-logo.png';" style="width: 50px; height: 50px; object-fit: contain; border-radius: 6px;">
+                        <h3 style="margin: 0;">${job.title}</h3>
+                    </div>
                     <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">📍 ${job.location}</div>
                     <div style="margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
                         <span style="background: #f0f0f0; padding: 4px 8px; border-radius: 4px;">⏱ ${job.type}</span>
