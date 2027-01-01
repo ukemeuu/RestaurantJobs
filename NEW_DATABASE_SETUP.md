@@ -1,5 +1,16 @@
 # New database (Supabase) — setup after losing the old account
 
+> **DONE 2027-01-01:** New project created under the ManiPOS Supabase org
+> (ukeme146@gmail.com): `https://zxmfdvenehhqwlosmdxb.supabase.co`
+> (publishable key in `src/supabaseClient.js`). `NEW_PROJECT_SETUP.sql` has
+> been applied (tables + 3 Pot of Jollof seed jobs verified via REST) and the
+> live site queries it successfully (jobs 200s, auth reachable — the old
+> "cant fetch" login error was the dead project URL). **Everyone must
+> re-register on the new database** (same email, new password); old users,
+> applications and uploaded CVs from the lost project cannot be recovered.
+> To make an admin: register on the site, then set
+> `update public.user_roles set role='admin' where id = '<user uuid>';`
+
 **What happened:** the old Supabase project (`sjnfmglvaugydytncgsy`) belonged to a
 Google account whose password is lost. The project subdomain no longer resolves,
 so that database cannot be recovered from this codebase. Old users/jobs/applications
