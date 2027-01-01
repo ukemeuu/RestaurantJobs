@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8657N4RY1S"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-8657N4RY1S');
+    </script>
+    <title>Pot of Jollof Kitchen Jobs — Chefs, Waiters &amp; Kitchen Assistants | RestaurantJobs Kenya</title>
+    <meta name="description"
+        content="Pot of Jollof Kitchen is opening soon in Woodvale, Westlands, Nairobi. See all open roles — Chefs, Waiters and Kitchen Assistants — and apply online.">
+    <link rel="canonical" href="https://restaurantjobs.co.ke/pot-of-jollof.html" />
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://restaurantjobs.co.ke/pot-of-jollof.html">
+    <meta property="og:title" content="Pot of Jollof Kitchen Jobs | RestaurantJobs Kenya">
+    <meta property="og:description"
+        content="Opening soon in Woodvale, Westlands. Hiring Chefs, Waiters & Kitchen Assistants — apply online.">
+    <meta property="og:image" content="https://restaurantjobs.co.ke/kitchen-color.png">
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Playfair+Display:wght@500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+    <style>
+        .poj-hero {
+            background: linear-gradient(rgba(20, 12, 4, 0.72), rgba(20, 12, 4, 0.72)), url('/kitchen-color.png') center/cover;
+            color: #fff; text-align: center; padding: 90px 20px 70px;
+        }
+        .poj-hero h1 { color: #fff; font-size: 2.8rem; margin-bottom: 12px; }
+        .poj-hero p { font-size: 1.15rem; opacity: 0.92; max-width: 640px; margin: 0 auto; }
+        .poj-badge {
+            display: inline-block; background: var(--accent-color); color: #fff; font-weight: 700;
+            padding: 6px 16px; border-radius: 20px; margin-bottom: 18px; font-size: 0.9rem;
+        }
+        .poj-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px; padding: 40px 0;
+        }
+        .poj-howto { text-align: center; color: var(--text-muted); padding-bottom: 50px; }
+    </style>
+</head>
+
+<body>
+    <nav class="container">
+        <a href="/" class="nav-brand">Restaurant<span style="color: var(--accent-color);">Jobs</span></a>
+        <div id="nav-links" class="nav-links">
+            <a href="/">Home</a>
+            <a href="/jobs.html">Find Jobs</a>
+            <a href="/apply.html">Submit CV</a>
+            <a href="/auth.html" id="nav-auth-btn">Sign In</a>
+        </div>
+    </nav>
+
+    <header class="poj-hero">
+        <span class="poj-badge">Opening soon</span>
+        <h1>Pot of Jollof Kitchen</h1>
+        <p>Woodvale, Westlands, Nairobi — we're assembling our opening team.
+            Browse the open roles below and apply online in a few minutes.</p>
+    </header>
+
+    <main class="container">
+        <div id="poj-jobs" class="poj-grid">
+            <p class="fade-in">Loading open positions…</p>
+        </div>
+        <p class="poj-howto">
+            Applying is quick: tap a role, answer a few questions and upload your CV.
+            Prefer email? Send your CV to
+            <a href="mailto:applications@restaurantjobs.co.ke?subject=Pot%20of%20Jollof%20Kitchen%20application">applications@restaurantjobs.co.ke</a>
+            with the role in the subject line.
+        </p>
+    </main>
+
+    <footer style="background-color: var(--text-main); color: white; padding: 40px 0; margin-top: 40px;">
+        <div class="container" style="text-align: center;">
+            <p style="color: #999;">&copy; 2026 RestaurantJobs Kenya. All rights reserved.</p>
+            <p style="color: #999; margin-top: 8px;">Hiring at Pot of Jollof Kitchen? Jobs posted via
+                <a href="/" style="color: #ffb74d;">RestaurantJobs Kenya</a>.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="/src/ui.js"></script>
+    <script type="module">
+        import { supabase } from './src/supabaseClient.js';
+        import { STATIC_JOBS } from './src/staticJobs.js';
+
+        const POJ_EMPLOYER_ID = '3243cb2c-90ee-4613-a7db-ece967bb27fc';
+        const grid = document.getElementById('poj-jobs');
+
+        function renderJobs(jobs) {
+            grid.innerHTML = '';
+            if (!jobs || jobs.length === 0) {
+                grid.innerHTML = '<p>New roles will appear here soon — check back shortly.</p>';
+                return;
+            }
+            jobs.forEach(job => {
+                const card = document.createElement('div');
+                card.className = 'card fade-in';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'column';
+                const applyUrl = `/apply.html?jobId=${job.id}&jobTitle=${encodeURIComponent(job.title)}`;
+                card.innerHTML = `
+                    <h3 style="margin-bottom: 5px;">${job.title}</h3>
+                    <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">📍 ${job.location}</div>
+                    <div style="margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                        <span style="background: #f0f0f0; padding: 4px 8px; border-radius: 4px;">⏱ ${job.type}</span>
+                        ${job.experience_level ? `<span style="background: #e3f2fd; color: #1565c0; padding: 4px 8px; border-radius: 4px;">🎓 ${job.experience_level}</span>` : ''}
+                    </div>
+                    <p style="margin-bottom: 20px; flex-grow: 1;">${String(job.description || '').substring(0, 180)}...</p>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="${applyUrl}" class="btn" style="flex: 1; text-align: center;">Apply Now</a>
+                        <a href="/job-details.html?id=${job.id}" class="btn-secondary" style="flex: 1; text-align: center;">Job Details</a>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        async function loadPoiJobs() {
+            try {
+                // Live jobs owned by the Pot of Jollof employer account
+                const { data: jobs, error } = await supabase
+                    .from('jobs')
+                    .select('*')
+                    .eq('employer_id', POJ_EMPLOYER_ID)
+                    .in('status', ['published', 'approved'])
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+                if (jobs && jobs.length > 0) {
+                    renderJobs(jobs);
+                    return;
+                }
+                throw new Error('No live jobs returned');
+            } catch (e) {
+                // Fallback: static listings for this company (works even if the DB is unreachable)
+                console.warn('DB jobs unavailable, showing static Pot of Jollof listings:', e);
+                renderJobs(STATIC_JOBS.filter(j => j.company === 'Pot of Jollof Kitchen'));
+            }
+        }
+
+        loadPoiJobs();
+    </script>
+</body>
+
+</html>
