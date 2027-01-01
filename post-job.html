@@ -111,23 +111,14 @@
                     </div>
                 </div>
 
-                <div style="margin-bottom: 20px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-                        <label style="font-weight: 600; margin: 0;">Salary (KES) <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">(Optional)</span></label>
-                        <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #555;">
-                            <input type="checkbox" id="hide-salary" style="width: 16px; height: 16px; cursor: pointer;">
-                            <span>Don't show salary (Competitive / Undisclosed)</span>
-                        </label>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Min Salary (KES)</label>
+                        <input type="number" id="salary-min" placeholder="20000">
                     </div>
-                    <div class="form-grid" id="salary-fields">
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label style="font-size: 0.85rem; color: #666;">Min Salary (KES)</label>
-                            <input type="number" id="salary-min" placeholder="e.g. 25000">
-                        </div>
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label style="font-size: 0.85rem; color: #666;">Max Salary (KES)</label>
-                            <input type="number" id="salary-max" placeholder="e.g. 45000">
-                        </div>
+                    <div class="form-group">
+                        <label>Max Salary (KES)</label>
+                        <input type="number" id="salary-max" placeholder="60000">
                     </div>
                 </div>
 
@@ -198,30 +189,8 @@
         let employerName = 'Partner';
         let profileLogo = null;
 
-        if (role === 'recruiter') {
-            const { data: recProfile } = await supabase
-                .from('recruiter_profiles')
-                .select('agency_name, logo_url, subscription_status')
-                .eq('id', user.id)
-                .single();
-
-            if (recProfile) {
-                profile = recProfile;
-                employerName = recProfile.agency_name;
-                profileLogo = recProfile.logo_url;
-
-                // Enforce Subscription for Recruiters
-                if (recProfile.subscription_status !== 'active') {
-                    alert('Your recruiter subscription is inactive. Please activate it to post jobs.');
-                    window.location.href = '/recruiter-dashboard.html';
-                }
-            } else {
-                // Redirect to recruiter dashboard if profile missing (registration should have handled it)
-                window.location.href = '/recruiter-dashboard.html';
-            }
-
-        } else {
-            // Assume Employer or Admin
+        // Employer or Admin (recruiter programme removed 2027-01-01)
+        {
             const { data: empProfile } = await supabase
                 .from('employers')
                 .select('company_name, logo_url')
@@ -278,26 +247,6 @@
             }
         });
 
-        // Salary toggle
-        const hideSalaryCheckbox = document.getElementById("hide-salary");
-        const salaryFields = document.getElementById("salary-fields");
-        const minSalaryInput = document.getElementById("salary-min");
-        const maxSalaryInput = document.getElementById("salary-max");
-
-        hideSalaryCheckbox.addEventListener("change", (e) => {
-            if (e.target.checked) {
-                minSalaryInput.value = "";
-                maxSalaryInput.value = "";
-                minSalaryInput.disabled = true;
-                maxSalaryInput.disabled = true;
-                salaryFields.style.opacity = "0.4";
-            } else {
-                minSalaryInput.disabled = false;
-                maxSalaryInput.disabled = false;
-                salaryFields.style.opacity = "1";
-            }
-        });
-
         // Form Submission
         document.getElementById('post-job-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -309,9 +258,8 @@
                 const title = document.getElementById('job-title').value;
                 const location = document.getElementById('job-location').value;
                 const type = document.getElementById('job-type').value;
-                const isSalaryHidden = document.getElementById("hide-salary").checked;
-                const salaryMin = isSalaryHidden ? null : (document.getElementById("salary-min").value || null);
-                const salaryMax = isSalaryHidden ? null : (document.getElementById("salary-max").value || null);
+                const salaryMin = document.getElementById('salary-min').value;
+                const salaryMax = document.getElementById('salary-max').value;
                 const description = quill.root.innerHTML;
 
                 // Features

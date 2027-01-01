@@ -21,7 +21,7 @@ and a brand-new Supabase project under a new account plugs in with a 2-line chan
    (This creates jobs/employers/applications/etc. and seeds the 3 Pot of Jollof jobs.)
 4. Optional, only if you use those features: run, in order,
    `supabase/assessment_schema.sql`, `supabase/candidate_premium_schema.sql`,
-   `supabase/recruiter_marketplace_schema.sql`, `supabase/seed_questions.sql`.
+   `supabase/seed_questions.sql`.
 5. Go to **Project Settings → API** and copy:
    - Project URL (`https://<new-ref>.supabase.co`)
    - `anon` / public key

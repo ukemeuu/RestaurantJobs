@@ -37,11 +37,9 @@ export default defineConfig({
                 adminAssessmentResults: resolve(__dirname, 'admin-assessment-results.html'),
                 adminEmployers: resolve(__dirname, 'admin-employers.html'),
 
-                // Recruiter Pages
-                recruiters: resolve(__dirname, 'recruiters.html'),
-                recruiterRegister: resolve(__dirname, 'recruiter-register.html'),
-                recruiterDashboard: resolve(__dirname, 'recruiter-dashboard.html'),
-                adminRecruiters: resolve(__dirname, 'admin-recruiters.html'),
+                // (Recruiter programme removed 2027-01-01: recruiters.html,
+                // recruiter-register.html, recruiter-dashboard.html and
+                // admin-recruiters.html are no longer built/deployed.)
 
                 // Pages added 2026-12-30: these existed on the old hosting but
                 // were missing from the Vite build, so they 404'd on Cloudflare
