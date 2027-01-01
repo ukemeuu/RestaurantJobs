@@ -325,11 +325,14 @@
                         "address": {
                             "@type": "PostalAddress",
                             "addressLocality": job.location, // e.g., "Nairobi"
+                            "addressRegion": "Nairobi",
                             "addressCountry": "KE"
                         }
                     },
                     "employmentType": mapJobTypeToSchema(job.type),
-                    "baseSalary": baseSalarySchema // Injected dynamic schema
+                    "directApply": true,
+                    "url": `https://restaurantjobs.co.ke/job-details.html?id=${job.id}`,
+                    ...(Object.keys(baseSalarySchema).length ? { "baseSalary": baseSalarySchema } : {})
                 };
                 schemaScript.text = JSON.stringify(schemaData);
                 document.head.appendChild(schemaScript);
