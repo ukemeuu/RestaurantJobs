@@ -8,7 +8,8 @@
 --   3. Put the new Project URL + anon key into src/supabaseClient.js
 --   4. Optional extras (run afterwards, in this order):
 --        assessment_schema.sql, candidate_premium_schema.sql,
---        recruiter_marketplace_schema.sql, seed_questions.sql
+--        seed_questions.sql
+-- (Recruiter programme removed 2027-01-01 — no recruiter role/tables.)
 --
 -- NOTE: this consolidates the FINAL column layout from the incremental
 -- migrations in this folder (jobs.logo_url, employers.company_name, ...).
@@ -20,7 +21,7 @@ create extension if not exists "uuid-ossp";
 -- ---------- user_roles (must exist before jobs policies) ----------
 create table if not exists public.user_roles (
   id uuid references auth.users(id) primary key,
-  role text not null check (role in ('admin', 'employer', 'candidate', 'recruiter')),
+  role text not null check (role in ('admin', 'employer', 'candidate')),
   created_at timestamptz not null default now()
 );
 alter table public.user_roles enable row level security;
@@ -87,7 +88,7 @@ create policy "Admins and Employers can insert jobs" on public.jobs
   for insert with check (
     auth.uid() = employer_id
     or exists (select 1 from public.user_roles
-               where id = auth.uid() and role in ('admin', 'employer', 'recruiter'))
+               where id = auth.uid() and role in ('admin', 'employer'))
   );
 drop policy if exists "Employers can update their own jobs" on public.jobs;
 create policy "Employers can update their own jobs" on public.jobs
@@ -191,19 +192,6 @@ create table if not exists public.candidate_profiles (
 alter table public.candidate_profiles enable row level security;
 drop policy if exists "Candidates can manage own profile" on public.candidate_profiles;
 create policy "Candidates can manage own profile" on public.candidate_profiles
-  for all using (auth.uid() = id) with check (auth.uid() = id);
-
--- ---------- recruiter_profiles ----------
-create table if not exists public.recruiter_profiles (
-  id uuid references auth.users(id) primary key,
-  agency_name text,
-  logo_url text,
-  subscription_status text default 'inactive',
-  created_at timestamptz not null default now()
-);
-alter table public.recruiter_profiles enable row level security;
-drop policy if exists "Recruiters can manage own profile" on public.recruiter_profiles;
-create policy "Recruiters can manage own profile" on public.recruiter_profiles
   for all using (auth.uid() = id) with check (auth.uid() = id);
 
 -- ---------- storage buckets ----------
