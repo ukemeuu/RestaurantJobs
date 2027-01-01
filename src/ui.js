@@ -188,9 +188,11 @@ export async function updateNavigation() {
     if (role === 'employer' || role === 'admin') {
         toggleLink(navLinks, '/employer-dashboard.html', true, 'Dashboard');
         if (role === 'admin' && navLinks) {
-            // Super admins land on the dedicated admin dashboard
-            const dashLink = navLinks.querySelector('a[href="/employer-dashboard.html"]');
-            if (dashLink) dashLink.href = '/admin-dashboard.html';
+            // Super admins land on the dedicated admin dashboard (retarget any
+            // Dashboard link, whatever page-specific href it currently has)
+            navLinks.querySelectorAll('a').forEach(a => {
+                if (a.textContent.trim() === 'Dashboard') a.href = '/admin-dashboard.html';
+            });
         }
         // toggleLink(navLinks, '/post-job.html', true, 'Post a Job'); // User requested removal
         toggleLink(navLinks, '/settings.html', true, 'Settings');
