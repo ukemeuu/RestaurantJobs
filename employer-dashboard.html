@@ -36,6 +36,7 @@
         <div id="nav-links" class="nav-links">
             <a href="/employer-dashboard.html" class="nav-link active">Dashboard</a>
 
+            <a href="/admin-dashboard.html" id="admin-dash-link" class="nav-link" style="display: none;">Admin Dashboard</a>
             <a href="/admin-jobs.html" id="admin-jobs-link" class="nav-link" style="display: none;">Manage Jobs</a>
             <a href="/admin-assessment-results.html" id="admin-assess-link" class="nav-link"
                 style="display: none;">Assessments</a>
@@ -173,6 +174,7 @@
 
         // Show Admin Links
         if (roleData && roleData.role === 'admin') {
+            document.getElementById('admin-dash-link').style.display = 'inline';
             document.getElementById('admin-assess-link').style.display = 'inline';
             document.getElementById('admin-jobs-link').style.display = 'inline';
             document.getElementById('admin-employers-link').style.display = 'inline';

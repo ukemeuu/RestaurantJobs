@@ -114,9 +114,16 @@
                 .single();
 
             if (!roleData || roleData.role !== 'candidate') {
-                // strict check
-                alert('Access Restricted: Candidates Only');
-                window.location.href = '/';
+                // Send each role to its own dashboard (no dead-end alert page)
+                if (roleData?.role === 'admin') {
+                    window.location.href = '/admin-dashboard.html';
+                } else if (roleData?.role === 'employer') {
+                    window.location.href = '/employer-dashboard.html';
+                } else {
+                    alert('Access Restricted: Candidates Only');
+                    window.location.href = '/';
+                }
+                return;
             }
 
             // Check Premium Status
