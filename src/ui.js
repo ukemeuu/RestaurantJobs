@@ -2,6 +2,17 @@
 // UI Utilities for RestaurantJobs
 import { supabase } from './supabaseClient.js';
 
+// Resumes live in a private bucket. Build a short-lived signed URL, then route
+// it through our same-origin /cv path so the browser address bar never shows
+// supabase.co (and so the signed token is not visible to the user either).
+export async function getResumeViewUrl(filePath) {
+    if (!filePath) return null;
+    if (filePath.startsWith('http')) return filePath; // legacy public rows
+    const { data, error } = await supabase.storage.from('resumes').createSignedUrl(filePath, 3600);
+    if (error || !data?.signedUrl) return null;
+    return `/cv?open=${encodeURIComponent(data.signedUrl)}`;
+}
+
 /**
  * Initializes the mobile menu functionality.
  * Expects a button with id 'mobile-menu-btn' and a nav container with id 'nav-links'.
